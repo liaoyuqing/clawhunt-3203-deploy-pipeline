@@ -2,10 +2,10 @@
 # source: ac4-prod-waiting.log (captured during one local rehearsal)
 # command: ops/deploy/deploy.sh --env prod --image-tag v1.1.0
 # purpose: a prod deployment waits for the approval and must not change anything
-2026-12-13T23:34:36Z | startup                  | deploy_id=20261213T233435Z-833 env=prod image_tag=v1.1.0 dry_run=0 actor=release-bot
-2026-12-13T23:34:36Z | config                   | loading the target config ops/deploy/config/targets/prod.json
-2026-12-13T23:34:36Z | prod-approval-gate       | prod environment detected: the approval gate runs before anything is changed
-{"env": "prod", "gate": "prod", "state": "waiting_for_approval", "deploy_id": "20261213T233435Z-833", "image_tag": "v1.1.0", "checked_at": "2026-12-13T23:34:36Z", "reason": "no approval record was found; the deployment is held", "requested_by": "release-bot", "required_approvers": ["release-manager", "platform-lead"], "approval_channel": "github-environment:prod", "note": "the GitHub Actions job stays in the waiting state until a prod reviewer approves the environment"}
-2026-12-13T23:34:36Z | prod-approval-gate       | WAITING_FOR_APPROVAL: the prod deployment is held until a reviewer approves the prod environment
+2026-12-13T23:53:13Z | startup                  | deploy_id=20261213T235313Z-1071 env=prod image_tag=v1.1.0 dry_run=0 actor=release-bot
+2026-12-13T23:53:13Z | config                   | loading the target config ops/deploy/config/targets/prod.json
+2026-12-13T23:53:14Z | prod-approval-gate       | prod environment detected: the approval gate runs before anything is changed
+{"env": "prod", "gate": "prod", "state": "waiting_for_approval", "deploy_id": "20261213T235313Z-1071", "image_tag": "v1.1.0", "checked_at": "2026-12-13T23:53:14Z", "reason": "no approval record was found; the deployment is held", "requested_by": "release-bot", "required_approvers": ["release-manager", "platform-lead"], "approval_channel": "github-environment:prod", "note": "the GitHub Actions job stays in the waiting state until a prod reviewer approves the environment"}
+2026-12-13T23:53:14Z | prod-approval-gate       | WAITING_FOR_APPROVAL: the prod deployment is held until a reviewer approves the prod environment
 
 EXIT_CODE=11

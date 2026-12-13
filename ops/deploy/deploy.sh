@@ -71,6 +71,7 @@ CURRENT_STEP="startup"
 STEP_STARTED="0"
 ROLLBACK_ENABLED="0"
 LOCK_HOLDER="${DEPLOY_ACTOR:-deployer}"
+LOCK_ACQUIRED="0"
 
 usage() {
   sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -103,6 +104,22 @@ run_rollback() {
   fi
 }
 
+release_lock() {
+  # Only the lock this run actually took is ever released. The holder name alone
+  # is not proof of ownership (two runs can share an actor account), so the deploy
+  # id must match as well; another run's lock is left untouched.
+  if [ "$LOCK_ACQUIRED" != "1" ]; then
+    return 0
+  fi
+  local out rc=0
+  out="$("$DEPLOY_PYTHON" "$NATIVE_LIB_DIR/ops.py" lock release --env "$ENV_NAME" --redis-url "$REDIS_URL" --holder "$LOCK_HOLDER" --deploy-id "$DEPLOY_ID")" || rc=$?
+  log "lock release: ${out:-no answer from ops.py (exit ${rc})}"
+  if [ "$rc" -eq 0 ]; then
+    LOCK_ACQUIRED="0"
+  fi
+  return 0
+}
+
 die() {
   local code="$1"; shift
   trap - ERR
@@ -110,6 +127,9 @@ die() {
   if [ "$ROLLBACK_ENABLED" = "1" ] && [ "$STEP_STARTED" = "1" ]; then
     run_rollback "$code"
   fi
+  # Rollback first, then hand the lock back, then leave: a failure must be
+  # retryable at once instead of waiting for the 30 minute TTL.
+  release_lock
   exit "$code"
 }
 
@@ -120,6 +140,7 @@ on_error() {
   if [ "$ROLLBACK_ENABLED" = "1" ] && [ "$STEP_STARTED" = "1" ]; then
     run_rollback "$code"
   fi
+  release_lock
   notify "failed"
   exit "$code"
 }
@@ -227,6 +248,7 @@ if [ "$LOCK_RC" -ne 0 ]; then
   exit 3
 fi
 printf "%s\n" "$LOCK_JSON"
+LOCK_ACQUIRED="1"
 ROLLBACK_ENABLED="1"
 
 CURRENT_STEP="precheck-image"
@@ -327,7 +349,7 @@ CURRENT_STEP="finalize"
   --previous-tag "$PREV_TAG" --current-tag "$IMAGE_TAG" --alembic-revision "$NEW_REV" --migration-reversible "$REVERSIBLE" \
   --actor "$LOCK_HOLDER" --result success --started-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --finished-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --backup-ref "$BACKUP_REF" --backup-method "$BACKUP_METHOD" --holder "$LOCK_HOLDER" --lock-ttl 1800
-"$DEPLOY_PYTHON" "$NATIVE_LIB_DIR/ops.py" lock release --env "$ENV_NAME" --redis-url "$REDIS_URL" --holder "$LOCK_HOLDER"
+release_lock
 ROLLBACK_ENABLED="0"
 log "DEPLOY OK env=${ENV_NAME} image_tag=${IMAGE_TAG} deploy_id=${DEPLOY_ID}"
 exit 0

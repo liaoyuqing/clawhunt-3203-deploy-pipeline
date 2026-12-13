@@ -13,6 +13,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -413,3 +414,58 @@ def test_gate_waiting_names_the_requester_and_the_approvers(tmp_path):
     assert doc["requested_by"] == "alice.ops"
     assert doc["required_approvers"] == ["release-manager", "platform-lead"]
     assert doc["approval_channel"] == "github-environment:prod"
+
+
+# ------------------------------------------------------- lock ownership on failure
+
+
+class _FakeRedis:
+    """Just enough of the redis client for the lock commands."""
+
+    def __init__(self, store):
+        self.store = store
+
+    def get(self, key):
+        return self.store.get(key)
+
+    def delete(self, key):
+        self.store.pop(key, None)
+
+
+def _release_args(**overrides):
+    base = {
+        "lock_cmd": "release",
+        "env": "test",
+        "redis_url": "redis://example/0",
+        "holder": "release-bot",
+        "deploy_id": "d-1",
+    }
+    base.update(overrides)
+    return types.SimpleNamespace(**base)
+
+
+def test_lock_release_is_refused_for_another_deployment(monkeypatch, capsys):
+    store = {"deploy:lock:test": json.dumps({"holder": "release-bot", "deploy_id": "d-other"})}
+    monkeypatch.setattr(ops, "_redis", lambda args: _FakeRedis(store))
+    code = ops.cmd_lock(_release_args())
+    out = capsys.readouterr().out
+    assert code == 3, out
+    assert "lock owned by another deployment" in out
+    assert "deploy:lock:test" in store
+
+
+def test_lock_release_drops_the_lock_of_this_deployment(monkeypatch, capsys):
+    store = {"deploy:lock:test": json.dumps({"holder": "release-bot", "deploy_id": "d-1"})}
+    monkeypatch.setattr(ops, "_redis", lambda args: _FakeRedis(store))
+    code = ops.cmd_lock(_release_args())
+    assert code == 0, capsys.readouterr().out
+    assert store == {}
+
+
+def test_failure_paths_release_the_lock_after_the_rollback():
+    """A failed deployment has to roll back first, then hand its own lock back."""
+    script = (REPO_ROOT / "ops" / "deploy" / "deploy.sh").read_text(encoding="utf-8")
+    for block in ("die() {", "on_error() {"):
+        body = script.split(block, 1)[1].split("\n}\n", 1)[0]
+        assert "release_lock" in body, block
+        assert body.index("run_rollback") < body.index("release_lock"), block

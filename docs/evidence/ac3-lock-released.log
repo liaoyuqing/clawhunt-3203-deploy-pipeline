@@ -1,0 +1,7 @@
+# AC3: after the rollback the failed deployment no longer holds the deploy lock
+# source: ac3-lock-released.log (captured during one local rehearsal)
+# command: ops.py lock show --env test
+# purpose: a failed deployment must release the lock it took, otherwise the next attempt is blocked for 30 minutes
+{"held": false, "holder": null, "ttl_ms": -2}
+
+EXIT_CODE=0

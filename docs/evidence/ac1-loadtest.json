@@ -4,11 +4,11 @@
   "label": "ac1-rolling-deployment",
   "url": "http://127.0.0.1:18080/api/v1/members",
   "workers": 4,
-  "duration_seconds": 94.96,
-  "total_requests": 970,
-  "requests_per_second": 10.21,
+  "duration_seconds": 95.11,
+  "total_requests": 973,
+  "requests_per_second": 10.23,
   "status_counts": {
-    "200": 970
+    "200": 973
   },
   "server_errors_5xx": 0,
   "client_errors": 0,
@@ -17,26 +17,26 @@
   "passed": true,
   "upstream_rotation": {
     "test-node-a": {
-      "samples": 186,
+      "samples": 185,
       "samples_in_rotation": 113,
-      "samples_out_of_rotation": 73,
+      "samples_out_of_rotation": 72,
       "out_of_rotation_windows": [
         {
-          "from": 16.88,
-          "to": 53.63,
-          "seconds": 36.75
+          "from": 15.39,
+          "to": 51.86,
+          "seconds": 36.47
         }
       ]
     },
     "test-node-b": {
-      "samples": 186,
+      "samples": 185,
       "samples_in_rotation": 113,
-      "samples_out_of_rotation": 73,
+      "samples_out_of_rotation": 72,
       "out_of_rotation_windows": [
         {
-          "from": 54.15,
-          "to": 90.98,
-          "seconds": 36.83
+          "from": 52.91,
+          "to": 89.26,
+          "seconds": 36.35
         }
       ]
     }

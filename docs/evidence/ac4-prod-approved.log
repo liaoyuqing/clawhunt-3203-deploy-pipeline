@@ -2,6 +2,6 @@
 # source: ac4-prod-approved.log (captured during one local rehearsal)
 # command: gate.py --env prod --deploy-id demo-deploy-id --approval-file <record>
 # purpose: after a reviewer approves, the gate lets the prod deployment continue
-{"env": "prod", "gate": "prod", "state": "approved", "deploy_id": "demo-deploy-id", "image_tag": "v1.1.0", "reviewer": "release-manager", "approved_at": "2026-12-13T00:00:00Z", "checked_at": "2026-12-13T23:34:37Z", "requested_by": "release-bot", "required_approvers": ["release-manager", "platform-lead"], "approval_channel": "github-environment:prod"}
+{"env": "prod", "gate": "prod", "state": "approved", "deploy_id": "demo-deploy-id", "image_tag": "v1.1.0", "reviewer": "release-manager", "approved_at": "2026-12-13T00:00:00Z", "checked_at": "2026-12-13T23:53:14Z", "requested_by": "release-bot", "required_approvers": ["release-manager", "platform-lead"], "approval_channel": "github-environment:prod"}
 
 EXIT_CODE=0

@@ -424,6 +424,36 @@ def main() -> int:
     if not node_b_healthy:
         failures.append("node test-node-b was not healthy after the rollback")
 
+    # A failure must be retryable at once: deploy.sh has to hand its own lock
+    # back after the rollback instead of leaving it to the 30 minute TTL.
+    code, out = run(ops("lock", "show", "--env", "test", "--redis-url", env["REDIS_URL"]), env)
+    write_log(
+        "ac3-lock-released.log",
+        "# command: ops.py lock show --env test\n"
+        "# purpose: a failed deployment must release the lock it took, otherwise the next attempt is blocked for 30 minutes",
+        out,
+        code,
+    )
+    results["ac3_lock_released"] = ('"held": false' in out)
+    results["ac3_release_logged"] = ("lock release:" in out3)
+    if not results["ac3_lock_released"]:
+        failures.append("the failed deployment did not release its lock")
+    if not results["ac3_release_logged"]:
+        failures.append("the failed deployment did not log the lock release")
+
+    # The point of releasing the lock is that the operator can retry at once.
+    code, out = run(deploy("--env", "test", "--image-tag", "v1.1.0"), env)
+    write_log(
+        "ac3-retry-deploy.log",
+        "# command: ops/deploy/deploy.sh --env test --image-tag v1.1.0\n"
+        "# purpose: right after the failed deployment the operator retries; the released lock must not block it",
+        out,
+        code,
+    )
+    results["ac3_retry_exit"] = code
+    if code != 0:
+        failures.append("the retry right after the failed deployment exited with " + str(code))
+
     # ---------------------------------------------------------------- AC4
     code4, out4 = run(deploy("--env", "prod", "--image-tag", "v1.1.0"), env)
     write_log("ac4-prod-waiting.log", "# command: ops/deploy/deploy.sh --env prod --image-tag v1.1.0\n# purpose: a prod deployment waits for the approval and must not change anything", out4, code4)

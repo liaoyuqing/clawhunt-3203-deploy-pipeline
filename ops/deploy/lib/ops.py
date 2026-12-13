@@ -140,6 +140,11 @@ def cmd_lock(args) -> int:
         if current.get("holder") != args.holder:
             emit({"released": False, "reason": "lock owned by another holder", "holder": current})
             return EXIT_LOCK_HELD
+        # A deployment may reuse the same actor account, so the holder name alone
+        # is not proof of ownership: the caller can require its own deploy id too.
+        if args.deploy_id and current.get("deploy_id") != args.deploy_id:
+            emit({"released": False, "reason": "lock owned by another deployment", "holder": current})
+            return EXIT_LOCK_HELD
         client.delete(key)
         emit({"released": True})
         return EXIT_OK
@@ -648,9 +653,10 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--redis-url", required=True)
         if name != "show":
             p.add_argument("--holder", required=True)
+            # optional ownership proof for release (and metadata for acquire)
+            p.add_argument("--deploy-id", default="")
         if name == "acquire":
             p.add_argument("--ttl", type=int, default=1800)
-            p.add_argument("--deploy-id", default="")
             p.add_argument("--image-tag", default="")
     lock.set_defaults(func=cmd_lock)
 

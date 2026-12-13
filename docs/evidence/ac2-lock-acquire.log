@@ -2,6 +2,6 @@
 # source: ac2-lock-acquire.log (captured during one local rehearsal)
 # command: ops.py lock acquire --env test --holder alice.ops --ttl 1800
 # purpose: simulate a deployment that is already running
-{"acquired": true, "key": "deploy:lock:test", "holder": {"holder": "alice.ops", "pid": 29352, "host": "WIN-CSK7PM8R800", "started_at": "2026-12-13T23:31:38Z", "deploy_id": "deploy-alice-001", "image_tag": "v1.1.0", "ttl_seconds": 1800}, "ttl_seconds": 1800}
+{"acquired": true, "key": "deploy:lock:test", "holder": {"holder": "alice.ops", "pid": 8536, "host": "WIN-CSK7PM8R800", "started_at": "2026-12-13T23:48:51Z", "deploy_id": "deploy-alice-001", "image_tag": "v1.1.0", "ttl_seconds": 1800}, "ttl_seconds": 1800}
 
 EXIT_CODE=0

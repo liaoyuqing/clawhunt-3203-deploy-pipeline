@@ -1,0 +1,37 @@
+{
+  "_note": "Captured from the GitHub REST API (runs, jobs, pending_deployments) right after a workflow_dispatch of deploy.yml with inputs env=prod, image_tag=v1.1.0. status=waiting is the GitHub pending environment approval state: the deploy-prod job is held by the prod environment protection rule and no step has run.",
+  "_no_screenshot": "No GitHub UI screenshot was taken in this delivery; this JSON is the platform side record and docs/checks/prod-approval-wait.log is the script side record of the same gate.",
+  "repository": "liaoyuqing/clawhunt-3203-deploy-pipeline",
+  "workflow": "deploy.yml",
+  "trigger": "workflow_dispatch (inputs: env=prod, image_tag=v1.1.0)",
+  "run_id": 49180881855,
+  "run_number": 1,
+  "run_attempt": 1,
+  "status": "waiting",
+  "conclusion": null,
+  "event": "workflow_dispatch",
+  "created_at": "2026-12-13T23:47:45Z",
+  "html_url": "https://github.com/liaoyuqing/clawhunt-3203-deploy-pipeline/actions/runs/49180881855",
+  "actor": "liaoyuqing",
+  "jobs": [
+    {
+      "name": "deploy-prod",
+      "status": "waiting",
+      "conclusion": null,
+      "environment": "",
+      "started_at": "2026-12-13T23:47:49Z"
+    }
+  ],
+  "pending_deployments": [
+    {
+      "environment": "prod",
+      "current_user_can_approve": true,
+      "wait_timer": 0,
+      "wait_timer_started_at": null,
+      "reviewers": [
+        "User:liaoyuqing"
+      ]
+    }
+  ],
+  "fetched_at": "2026-12-13T23:48:12Z"
+}

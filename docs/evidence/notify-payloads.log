@@ -26,6 +26,12 @@
     "image_tag": "v1.2.0",
     "result": "rolled_back",
     "duration_seconds": 172
+  },
+  {
+    "env": "test",
+    "image_tag": "v1.1.0",
+    "result": "success",
+    "duration_seconds": 82
   }
 ]
 

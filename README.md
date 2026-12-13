@@ -90,7 +90,8 @@ ops/deploy/deploy.sh --env test --image-tag v1.1.0 --dry-run # 只打印计划
    与破坏性 `alter_column`，只允许只加不删。
 4. **滚动发布**：逐节点摘流 → 排空 30 秒 → `pull` + `up -d` → `/healthz` 与 `/readyz`（查 DB 与 Redis）连续 3 次成功 → 挂回。
 5. **冒烟**：按 `config/smoke.json` 调用 5 个只读接口，全部 2xx 才算成功。
-6. **失败**：任一步失败立即停止，`deploy.sh` 调用 `rollback.sh` 恢复上一版本并落盘 `result=rolled_back`。
+6. **失败**：任一步失败立即停止，`deploy.sh` 调用 `rollback.sh` 恢复上一版本并落盘 `result=rolled_back`；
+   回滚完成后用同一次部署的 holder + deploy_id 释放自己持有的锁（别人的锁不动），失败后可立即重试。
 7. **通知**：只推送环境、版本、结果、耗时四个字段到 `DEPLOY_NOTIFY_WEBHOOK`。
 
 ## 6. GitHub Actions 与 prod 审批
@@ -99,8 +100,10 @@ ops/deploy/deploy.sh --env test --image-tag v1.1.0 --dry-run # 只打印计划
 job 绑定 `environment: ${{ inputs.env }}`，在仓库 Settings → Environments → `prod` 配置 Required reviewers 后，
 未批准时 job 停在 Waiting for approval，批准后才执行部署。工作流只读仓库，凭据全部来自 Environment secrets。
 
-prod 的审批等待证据见 `docs/checks/prod-approval-wait.log`（本地可复现的门禁状态日志；真实 GitHub 审批截图
-需仓库管理员在 Environments 配置审批人后由界面触发，本仓库不含该截图）。
+prod 的审批等待有两份可复现证据：`docs/checks/prod-approval-wait.log`（脚本门禁的状态日志）与
+`docs/checks/github-prod-run-waiting.json`（平台侧记录：`workflow_dispatch` 触发的 run 49180881855 被
+`prod` 环境保护规则挡住，`status=waiting`，`pending_deployments[0].environment=prod`，未跑任何 step）。
+本仓库未截 GitHub 界面截图，以这两份状态记录代替，交付正文与复核单均如实说明。
 
 工作流在 prod 分支上先用 `DEPLOY_ID` 固定本次 run 的部署号，再把 GitHub Environment 的批准结果写成一条
 `ops/deploy/state/prod-approval.json` 审批记录，交给 `gate.py` 校验；这样平台门禁与脚本门禁对同一次部署
@@ -110,14 +113,15 @@ prod 的审批等待证据见 `docs/checks/prod-approval-wait.log`（本地可�
 
 | 验收 | 实测值 | 证据 |
 | --- | --- | --- |
-| AC1 test 滚动部署 | 部署 exit 0；迁移 0002→0003；两节点各出流约 36.8 秒 | [docs/evidence/ac1-deploy.log](docs/evidence/ac1-deploy.log) |
-| AC1 压测无 5xx | k6 1985 请求 / http_5xx=0 / 失败率 0.00% / p95 417ms；备用压测器 970 请求全 200、0 个 5xx | [docs/evidence/ac1-k6-summary.json](docs/evidence/ac1-k6-summary.json)、[ac1-loadtest.json](docs/evidence/ac1-loadtest.json) |
+| AC1 test 滚动部署 | 部署 exit 0；迁移 0002→0003；两节点各出流约 36.5 秒 | [docs/evidence/ac1-deploy.log](docs/evidence/ac1-deploy.log) |
+| AC1 压测无 5xx | k6 1992 请求 / http_5xx=0 / 失败率 0.00% / p95 420ms；备用压测器 973 请求全 200、0 个 5xx | [docs/evidence/ac1-k6-summary.json](docs/evidence/ac1-k6-summary.json)、[ac1-loadtest.json](docs/evidence/ac1-loadtest.json) |
 | AC2 锁冲突 | 第二次部署 exit 3，1 秒内退出并打印 `holder=alice.ops deploy_id=deploy-alice-001` | [docs/evidence/ac2-second-deploy.log](docs/evidence/ac2-second-deploy.log) |
 | AC3 健康失败回滚 | 注入 `/healthz` 503 后部署 exit 7，自动回滚，两节点回到 v1.1.0 且健康；state `result=rolled_back` | [docs/evidence/ac3-health-failure.log](docs/evidence/ac3-health-failure.log)、[ac3-state-after-rollback.log](docs/evidence/ac3-state-after-rollback.log) |
-| AC4 prod 审批等待 | exit 11，输出 `WAITING_FOR_APPROVAL`，含 requested_by 与 required_approvers | [docs/checks/prod-approval-wait.log](docs/checks/prod-approval-wait.log)、[ac4-prod-waiting.log](docs/evidence/ac4-prod-waiting.log) |
-| 通知 | 4 条通知，字段仅 env/image_tag/result/duration_seconds | [docs/evidence/notify-payloads.log](docs/evidence/notify-payloads.log) |
+| AC3 失败后可重试 | 回滚完成后 `lock show` 为 `held:false`；1 秒后同一环境重试 exit 0，两节点滚动到 v1.1.0 | [ac3-lock-released.log](docs/evidence/ac3-lock-released.log)、[ac3-retry-deploy.log](docs/evidence/ac3-retry-deploy.log) |
+| AC4 prod 审批等待 | 脚本门禁 exit 11 输出 `WAITING_FOR_APPROVAL`；平台侧 run 49180881855 `status=waiting`（prod 环境保护规则） | [prod-approval-wait.log](docs/checks/prod-approval-wait.log)、[github-prod-run-waiting.json](docs/checks/github-prod-run-waiting.json)、[ac4-prod-waiting.log](docs/evidence/ac4-prod-waiting.log) |
+| 通知 | 5 条通知，字段仅 env/image_tag/result/duration_seconds | [docs/evidence/notify-payloads.log](docs/evidence/notify-payloads.log) |
 
-单元测试 35 项全部通过（`python -m pytest -q tests`）；部署脚本与回滚脚本 `bash -n` 语法检查通过。
+单元测试 38 项全部通过（`python -m pytest -q tests`）；部署脚本与回滚脚本 `bash -n` 语法检查通过。
 一次演练的汇总结果见 [docs/evidence/rehearsal-summary.json](docs/evidence/rehearsal-summary.json)（`failures` 为空数组）。
 k6 在滚动结束由脚本发中断信号停止，因此退出码是 105（k6 对 SIGINT/SIGBREAK 的约定），阈值判定全绿。
 

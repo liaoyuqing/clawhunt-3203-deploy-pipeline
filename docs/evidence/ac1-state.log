@@ -2,6 +2,6 @@
 # source: ac1-state.log (captured during one local rehearsal)
 # command: ops.py state show --env test
 # purpose: the deployment state file after the rolling deployment
-{"env": "test", "deploy_id": "20261213T233007Z-607", "previous_tag": "v1.0.0", "current_tag": "v1.1.0", "alembic_revision": "0003", "migration_reversible": true, "actor": "release-bot", "result": "success", "started_at": "2026-12-13T23:31:36Z", "updated_at": "2026-12-13T23:31:36Z", "rollback_tag": null, "lock": {"holder": "release-bot", "ttl_seconds": 1800}, "backup": {"ref": "dg_bk_test_20261213t233010z", "method": "schema-snapshot"}, "finished_at": "2026-12-13T23:31:36Z"}
+{"env": "test", "deploy_id": "20261213T234719Z-1434", "previous_tag": "v1.0.0", "current_tag": "v1.1.0", "alembic_revision": "0003", "migration_reversible": true, "actor": "release-bot", "result": "success", "started_at": "2026-12-13T23:48:48Z", "updated_at": "2026-12-13T23:48:48Z", "rollback_tag": null, "lock": {"holder": "release-bot", "ttl_seconds": 1800}, "backup": {"ref": "dg_bk_test_20261213t234722z", "method": "schema-snapshot"}, "finished_at": "2026-12-13T23:48:48Z"}
 
 EXIT_CODE=0
