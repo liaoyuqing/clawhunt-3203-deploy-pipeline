@@ -1,0 +1,32 @@
+# the notification payloads (environment, version, result, duration only)
+# source: notify-payloads.log (captured during one local rehearsal)
+# command: the local webhook receiver logs every notification the deployment pushes
+# purpose: the notification only carries environment, version, result and duration
+[
+  {
+    "env": "test",
+    "image_tag": "v1.1.0",
+    "result": "success",
+    "duration_seconds": 88
+  },
+  {
+    "env": "test",
+    "image_tag": "v1.1.0",
+    "result": "rejected_lock_held",
+    "duration_seconds": 1
+  },
+  {
+    "env": "test",
+    "image_tag": "v1.1.0",
+    "result": "rolled_back",
+    "duration_seconds": 0
+  },
+  {
+    "env": "test",
+    "image_tag": "v1.2.0",
+    "result": "rolled_back",
+    "duration_seconds": 172
+  }
+]
+
+EXIT_CODE=0

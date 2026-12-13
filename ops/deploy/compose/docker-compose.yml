@@ -1,0 +1,21 @@
+# 会员空间平台 · 节点容器编排（每台节点一份，节点命令由堡垒机或云助手执行）。
+# 镜像标签由部署脚本通过 IMAGE_TAG 注入，仓库内不写死版本。
+services:
+  platform:
+    image: ${IMAGE_REPO:-registry.example.internal/membership/platform}:${IMAGE_TAG:-v0.0.0}
+    container_name: membership-platform
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:${APP_PORT:-8080}"
+    environment:
+      APP_IMAGE_TAG: ${IMAGE_TAG:-v0.0.0}
+      APP_NODE_NAME: ${APP_NODE_NAME:-node-0}
+      APP_DB_SCHEMA: ${APP_DB_SCHEMA:-public}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

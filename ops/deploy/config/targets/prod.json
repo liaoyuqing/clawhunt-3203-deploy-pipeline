@@ -1,0 +1,54 @@
+{
+  "env": "prod",
+  "description": "prod 环境目标配置：节点命令经堡垒机执行；prod 必须先经 GitHub Environments 审批人批准（审批在部署工作流里完成）。",
+  "lb": {
+    "base_url": "${PROD_LB_BASE_URL:-https://lb.example.internal}",
+    "admin_token_env": "LB_ADMIN_TOKEN"
+  },
+  "image": {
+    "repository": "registry.example.internal/membership/platform",
+    "registry_mode": "docker",
+    "fixture_index": "ops/deploy/config/image-index.json"
+  },
+  "nodes": [
+    {
+      "name": "prod-node-a",
+      "url": "${PROD_NODE_A_URL:-https://prod-node-a.example.internal}",
+      "port": 8443,
+      "transport": "compose",
+      "app_dir": "/opt/membership-platform"
+    },
+    {
+      "name": "prod-node-b",
+      "url": "${PROD_NODE_B_URL:-https://prod-node-b.example.internal}",
+      "port": 8443,
+      "transport": "compose",
+      "app_dir": "/opt/membership-platform"
+    }
+  ],
+  "migration": {
+    "runner": "prod-node-a",
+    "drain_seconds": 30,
+    "health_paths": [
+      "/healthz",
+      "/readyz"
+    ],
+    "health_consecutive": 3,
+    "health_interval_seconds": 2,
+    "health_timeout_seconds": 120
+  },
+  "smoke": {
+    "config": "ops/deploy/config/smoke.json",
+    "retries": 3
+  },
+  "notify": {
+    "webhook_env": "DEPLOY_NOTIFY_WEBHOOK"
+  },
+  "approval": {
+    "channel": "github-environment:prod",
+    "required_approvers": [
+      "release-manager",
+      "platform-lead"
+    ]
+  }
+}

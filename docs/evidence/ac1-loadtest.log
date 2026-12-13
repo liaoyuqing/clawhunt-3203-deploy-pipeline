@@ -1,0 +1,49 @@
+# AC1: the python load generator output
+# source: ac1-loadtest.log (captured during one local rehearsal)
+# command: python ops/deploy/rehearsal/loadgen.py --url <load balancer>/api/v1/members --workers 4
+# purpose: continuous read only load test during the rolling deployment
+# loadgen.py also samples the load balancer table to prove both nodes left the rotation
+{
+  "label": "ac1-rolling-deployment",
+  "url": "http://127.0.0.1:18080/api/v1/members",
+  "workers": 4,
+  "duration_seconds": 94.96,
+  "total_requests": 970,
+  "requests_per_second": 10.21,
+  "status_counts": {
+    "200": 970
+  },
+  "server_errors_5xx": 0,
+  "client_errors": 0,
+  "first_5xx": [],
+  "transport_errors": [],
+  "passed": true,
+  "upstream_rotation": {
+    "test-node-a": {
+      "samples": 186,
+      "samples_in_rotation": 113,
+      "samples_out_of_rotation": 73,
+      "out_of_rotation_windows": [
+        {
+          "from": 16.88,
+          "to": 53.63,
+          "seconds": 36.75
+        }
+      ]
+    },
+    "test-node-b": {
+      "samples": 186,
+      "samples_in_rotation": 113,
+      "samples_out_of_rotation": 73,
+      "out_of_rotation_windows": [
+        {
+          "from": 54.15,
+          "to": 90.98,
+          "seconds": 36.83
+        }
+      ]
+    }
+  }
+}
+
+EXIT_CODE=0

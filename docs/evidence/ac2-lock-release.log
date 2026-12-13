@@ -1,0 +1,7 @@
+# AC2: the rehearsal releases the lock it took
+# source: ac2-lock-release.log (captured during one local rehearsal)
+# command: ops.py lock release --env test --holder alice.ops
+# purpose: release the simulated lock
+{"released": true}
+
+EXIT_CODE=0

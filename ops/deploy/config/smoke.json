@@ -1,0 +1,30 @@
+{
+  "description": "冒烟接口清单：5 个只读接口，全部 2xx 才算通过。修改接口只需改这里，不用改脚本。",
+  "endpoints": [
+    {
+      "name": "meta",
+      "path": "/api/v1/meta",
+      "method": "GET"
+    },
+    {
+      "name": "members",
+      "path": "/api/v1/members",
+      "method": "GET"
+    },
+    {
+      "name": "spaces",
+      "path": "/api/v1/spaces",
+      "method": "GET"
+    },
+    {
+      "name": "resources",
+      "path": "/api/v1/resources",
+      "method": "GET"
+    },
+    {
+      "name": "knowledge",
+      "path": "/api/v1/knowledge",
+      "method": "GET"
+    }
+  ]
+}

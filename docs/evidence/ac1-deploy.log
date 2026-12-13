@@ -1,0 +1,54 @@
+# AC1: the rolling deployment of the test environment
+# source: ac1-deploy.log (captured during one local rehearsal)
+# command: ops/deploy/deploy.sh --env test --image-tag v1.1.0
+# purpose: two node rolling deployment, the migration runs before the release
+# during the deployment a continuous load test runs against the load balancer
+2026-12-13T23:30:07Z | startup                  | deploy_id=20261213T233007Z-607 env=test image_tag=v1.1.0 dry_run=0 actor=release-bot
+2026-12-13T23:30:07Z | config                   | loading the target config ops/deploy/config/targets/test.json
+2026-12-13T23:30:08Z | lock                     | acquiring the deployment lock deploy:lock:test (ttl 1800s)
+{"acquired": true, "key": "deploy:lock:test", "holder": {"holder": "release-bot", "pid": 39372, "host": "WIN-CSK7PM8R800", "started_at": "2026-12-13T23:30:08Z", "deploy_id": "20261213T233007Z-607", "image_tag": "v1.1.0", "ttl_seconds": 1800}, "ttl_seconds": 1800}
+2026-12-13T23:30:08Z | precheck-image           | checking that the image registry.example.internal/membership/platform:v1.1.0 exists in the registry
+{"exists": true, "ref": "registry.example.internal/membership/platform:v1.1.0", "source": "fixture", "index": "ops/deploy/config/image-index.json", "tags": ["v1.0.0", "v1.1.0", "v1.2.0"]}
+2026-12-13T23:30:09Z | precheck-health          | checking that the target environment is healthy before the deployment starts
+{"ok": true, "unhealthy": [], "upstreams": [{"name": "test-node-a", "url": "http://127.0.0.1:18081", "enabled": true, "healthy": true, "in_flight": 5}, {"name": "test-node-b", "url": "http://127.0.0.1:18082", "enabled": true, "healthy": true, "in_flight": 5}]}
+2026-12-13T23:30:10Z | state                    | the version that is running now is v1.0.0 (alembic revision 0002)
+{"written": "<workdir>", "state": {"env": "test", "deploy_id": "20261213T233007Z-607", "previous_tag": "v1.0.0", "current_tag": "v1.1.0", "alembic_revision": "0002", "migration_reversible": false, "actor": "release-bot", "result": "in_progress", "started_at": "2026-12-13T23:30:10Z", "updated_at": "2026-12-13T23:30:10Z", "rollback_tag": null, "lock": {"holder": "release-bot", "ttl_seconds": 1800}, "backup": {"ref": "dg_bk_test_20261213t232447z", "method": "schema-snapshot"}}}
+2026-12-13T23:30:10Z | backup                   | triggering a manual backup before the migration
+{"ok": true, "method": "schema-snapshot", "ref": "dg_bk_test_20261213t233010z", "manifest": "<workdir>", "tables": {"alembic_version": 1, "knowledge_articles": 1, "members": 3, "opportunities": 1, "resources": 1, "spaces": 1}, "verified_tables": 6}
+2026-12-13T23:30:14Z | migration-guard          | checking that the pending migrations 0002 -> 0003 are add-only
+{"from_rev": "0002", "to_rev": "0003", "pending": ["0003"], "files": ["0003_space_region.py"], "add_only": true, "reversible": true, "violations": []}
+2026-12-13T23:30:14Z | migration                | running alembic upgrade head on the node test_node_a
+{"ok": true, "command": "alembic upgrade head", "returncode": 0, "schema": "dg_rehearsal_3203", "output_tail": ["INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.", "INFO  [alembic.runtime.migration] Will assume transactional DDL."]}
+2026-12-13T23:30:18Z | migration                | the alembic revision after the migration is 0003
+{"written": "<workdir>", "state": {"env": "test", "deploy_id": "20261213T233007Z-607", "previous_tag": "v1.0.0", "current_tag": "v1.1.0", "alembic_revision": "0003", "migration_reversible": true, "actor": "release-bot", "result": "in_progress", "started_at": "2026-12-13T23:30:18Z", "updated_at": "2026-12-13T23:30:18Z", "rollback_tag": null, "lock": {"holder": "release-bot", "ttl_seconds": 1800}, "backup": {"ref": "dg_bk_test_20261213t233010z", "method": "schema-snapshot"}}}
+2026-12-13T23:30:19Z | rolling-test-node-a      | node test-node-a: removing it from the load balancer
+{"ok": true, "name": "test-node-a", "enabled": false}
+2026-12-13T23:30:19Z | rolling-test-node-a      | node test-node-a: draining the connections for 30s
+{"ok": true, "node": "test-node-a", "drained": true, "drain_seconds": 30.0, "in_flight": 0, "waited_seconds": 30.0}
+2026-12-13T23:30:49Z | rolling-test-node-a      | node test-node-a: pulling the image and restarting the service
+{"ok": true, "transport": "process", "repo": "registry.example.internal/membership/platform", "tag": "v1.1.0", "tags": ["v1.0.0", "v1.1.0", "v1.2.0"], "reason": ""}
+{"ok": true, "transport": "process", "node": "test-node-a", "pid": 22724, "port": "18081", "image_tag": "v1.1.0", "healthz_status": 200, "log": "<workdir>"}
+2026-12-13T23:30:51Z | rolling-test-node-a      | node test-node-a: waiting for /healthz and /readyz to succeed 3 times in a row
+{"ok": true, "consecutive": 3, "interval_seconds": 1.0, "targets": [{"url": "http://127.0.0.1:18081", "ok": true, "attempts": 3, "streak": 3, "last_status": {"/healthz": 200, "/readyz": 200}, "seconds": 4.1}]}
+2026-12-13T23:30:56Z | rolling-test-node-a      | node test-node-a: attaching it back to the load balancer
+{"ok": true, "name": "test-node-a", "enabled": true}
+2026-12-13T23:30:56Z | rolling-test-node-b      | node test-node-b: removing it from the load balancer
+{"ok": true, "name": "test-node-b", "enabled": false}
+2026-12-13T23:30:56Z | rolling-test-node-b      | node test-node-b: draining the connections for 30s
+{"ok": true, "node": "test-node-b", "drained": true, "drain_seconds": 30.0, "in_flight": 0, "waited_seconds": 30.0}
+2026-12-13T23:31:27Z | rolling-test-node-b      | node test-node-b: pulling the image and restarting the service
+{"ok": true, "transport": "process", "repo": "registry.example.internal/membership/platform", "tag": "v1.1.0", "tags": ["v1.0.0", "v1.1.0", "v1.2.0"], "reason": ""}
+{"ok": true, "transport": "process", "node": "test-node-b", "pid": 31508, "port": "18082", "image_tag": "v1.1.0", "healthz_status": 200, "log": "<workdir>"}
+2026-12-13T23:31:29Z | rolling-test-node-b      | node test-node-b: waiting for /healthz and /readyz to succeed 3 times in a row
+{"ok": true, "consecutive": 3, "interval_seconds": 1.0, "targets": [{"url": "http://127.0.0.1:18082", "ok": true, "attempts": 3, "streak": 3, "last_status": {"/healthz": 200, "/readyz": 200}, "seconds": 4.2}]}
+2026-12-13T23:31:33Z | rolling-test-node-b      | node test-node-b: attaching it back to the load balancer
+{"ok": true, "name": "test-node-b", "enabled": true}
+2026-12-13T23:31:33Z | smoke                    | running the configured smoke endpoints against the load balancer
+{"ok": true, "base_url": "http://127.0.0.1:18080", "endpoints": [{"name": "meta", "path": "/api/v1/meta", "method": "GET", "status": 200, "ok": true, "attempts": 1, "bytes": 66}, {"name": "members", "path": "/api/v1/members", "method": "GET", "status": 200, "ok": true, "attempts": 1, "bytes": 1235}, {"name": "spaces", "path": "/api/v1/spaces", "method": "GET", "status": 200, "ok": true, "attempts": 1, "bytes": 370}, {"name": "resources", "path": "/api/v1/resources", "method": "GET", "status": 200, "ok": true, "attempts": 1, "bytes": 377}, {"name": "knowledge", "path": "/api/v1/knowledge", "method": "GET", "status": 200, "ok": true, "attempts": 1, "bytes": 396}], "failures": []}
+2026-12-13T23:31:35Z | notify                   | pushing the deployment notification (environment, version, result and duration only)
+{"sent": true, "status": 200, "payload": {"env": "test", "image_tag": "v1.1.0", "result": "success", "duration_seconds": 88}}
+{"written": "<workdir>", "state": {"env": "test", "deploy_id": "20261213T233007Z-607", "previous_tag": "v1.0.0", "current_tag": "v1.1.0", "alembic_revision": "0003", "migration_reversible": true, "actor": "release-bot", "result": "success", "started_at": "2026-12-13T23:31:36Z", "updated_at": "2026-12-13T23:31:36Z", "rollback_tag": null, "lock": {"holder": "release-bot", "ttl_seconds": 1800}, "backup": {"ref": "dg_bk_test_20261213t233010z", "method": "schema-snapshot"}, "finished_at": "2026-12-13T23:31:36Z"}}
+{"released": true}
+2026-12-13T23:31:37Z | finalize                 | DEPLOY OK env=test image_tag=v1.1.0 deploy_id=20261213T233007Z-607
+
+EXIT_CODE=0

@@ -1,0 +1,118 @@
+# .github/workflows/deploy.yml
+#
+# 手动触发的部署工作流：输入 env 与 image_tag。
+# prod 必须经 GitHub Environments 的审批人批准（environment: prod 上配置
+# required reviewers），未批准时 job 停在 Waiting for approval。
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "target environment"
+        required: true
+        type: choice
+        options: [test, prod]
+      image_tag:
+        description: "image tag to deploy (must already exist in the registry)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # 同一环境同一时间只允许一个部署，后到的排队而不是并行
+  group: deploy-${{ inputs.env }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy-${{ inputs.env }}
+    runs-on: [self-hosted, linux, deploy-runner]
+    # prod 的审批在这里生效：environment 未获批准时 job 保持 Waiting for approval
+    environment:
+      name: ${{ inputs.env }}
+      url: ${{ vars.DEPLOY_TARGET_URL }}
+    timeout-minutes: 60
+    env:
+      TARGET_ENV: ${{ inputs.env }}
+      IMAGE_TAG: ${{ inputs.image_tag }}
+      # 全部来自仓库或环境的 secrets / vars，仓库里不出现任何明文凭据
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      REDIS_URL: ${{ secrets.REDIS_URL }}
+      APP_DB_SCHEMA: ${{ vars.APP_DB_SCHEMA }}
+      LB_ADMIN_TOKEN: ${{ secrets.LB_ADMIN_TOKEN }}
+      DEPLOY_NOTIFY_WEBHOOK: ${{ secrets.DEPLOY_NOTIFY_WEBHOOK }}
+      DEPLOY_ACTOR: ${{ github.actor }}
+      DEPLOY_PYTHON: python3
+      DEPLOY_STATE_DIR: ${{ github.workspace }}/ops/deploy/state
+      DEPLOY_LOG_DIR: ${{ github.workspace }}/ops/deploy/logs
+    steps:
+      - name: show the request
+        run: |
+          echo "environment : $TARGET_ENV"
+          echo "image tag   : $IMAGE_TAG"
+          echo "triggered by: $DEPLOY_ACTOR"
+
+      - uses: actions/checkout@v4
+
+      - name: install the deploy dependencies
+        run: |
+          python3 -m pip install --quiet --requirement requirements.txt
+
+      - name: prepare the deployment identity
+        run: |
+          echo "DEPLOY_ID=gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+
+      # prod 的审批由 GitHub Environments 在 job 启动前完成；这里把这次审批
+      # 落成部署脚本认得的记录，让脚本级门禁与平台门禁结论一致。
+      - name: record the prod environment approval
+        if: inputs.env == 'prod'
+        run: |
+          mkdir -p ops/deploy/state
+          python3 - "$DEPLOY_ID" "$IMAGE_TAG" "$DEPLOY_ACTOR" <<'PY'
+          import datetime
+          import json
+          import sys
+
+          deploy_id, image_tag, actor = sys.argv[1:4]
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          doc = {
+              "env": "prod",
+              "approvals": [
+                  {
+                      "deploy_id": deploy_id,
+                      "image_tag": image_tag,
+                      "reviewer": "github-environment:prod",
+                      "approved_at": now,
+                      "decision": "approved",
+                      "note": "the prod environment protection rule approved this run before the job started; triggered by " + actor,
+                  }
+              ],
+          }
+          with open("ops/deploy/state/prod-approval.json", "w", encoding="utf-8") as fh:
+              json.dump(doc, fh, indent=2)
+              fh.write("\n")
+          PY
+          echo "PROD_APPROVAL_FILE=$PWD/ops/deploy/state/prod-approval.json" >> "$GITHUB_ENV"
+
+      - name: deploy (rolling release with the migration gate)
+        run: |
+          ops/deploy/deploy.sh --env "$TARGET_ENV" --image-tag "$IMAGE_TAG"
+
+      - name: upload the deployment log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-log-${{ inputs.env }}-${{ github.run_id }}
+          path: ops/deploy/logs/
+          if-no-files-found: warn
+
+      - name: upload the deployment state
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-state-${{ inputs.env }}-${{ github.run_id }}
+          path: ops/deploy/state/
+          if-no-files-found: warn

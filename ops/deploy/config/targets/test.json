@@ -1,0 +1,47 @@
+{
+  "env": "test",
+  "description": "test 环境目标配置：两节点滚动发布。节点地址与负载均衡地址由环境变量提供，文件内只保留 ${VAR:-默认值} 形式的占位。",
+  "lb": {
+    "base_url": "${TEST_LB_BASE_URL:-http://127.0.0.1:18080}",
+    "admin_token_env": "LB_ADMIN_TOKEN"
+  },
+  "image": {
+    "repository": "registry.example.internal/membership/platform",
+    "registry_mode": "fixture",
+    "fixture_index": "ops/deploy/config/image-index.json"
+  },
+  "nodes": [
+    {
+      "name": "test-node-a",
+      "url": "${TEST_NODE_A_URL:-http://127.0.0.1:18081}",
+      "port": 18081,
+      "transport": "process",
+      "app_dir": ""
+    },
+    {
+      "name": "test-node-b",
+      "url": "${TEST_NODE_B_URL:-http://127.0.0.1:18082}",
+      "port": 18082,
+      "transport": "process",
+      "app_dir": ""
+    }
+  ],
+  "migration": {
+    "runner": "test-node-a",
+    "drain_seconds": 30,
+    "health_paths": [
+      "/healthz",
+      "/readyz"
+    ],
+    "health_consecutive": 3,
+    "health_interval_seconds": 1,
+    "health_timeout_seconds": 60
+  },
+  "smoke": {
+    "config": "ops/deploy/config/smoke.json",
+    "retries": 3
+  },
+  "notify": {
+    "webhook_env": "DEPLOY_NOTIFY_WEBHOOK"
+  }
+}

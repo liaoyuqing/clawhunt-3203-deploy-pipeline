@@ -1,0 +1,12 @@
+{
+  "description": "本地演练用的镜像标签清单（fixture）。真实环境用 registry_mode=docker 走 docker manifest inspect。",
+  "images": {
+    "registry.example.internal/membership/platform": {
+      "tags": [
+        "v1.0.0",
+        "v1.1.0",
+        "v1.2.0"
+      ]
+    }
+  }
+}

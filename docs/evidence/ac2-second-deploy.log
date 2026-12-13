@@ -1,0 +1,13 @@
+# AC2: the second deployment exits at once and names the lock holder
+# source: ac2-second-deploy.log (captured during one local rehearsal)
+# command: ops/deploy/deploy.sh --env test --image-tag v1.1.0 (the lock is held)
+# purpose: the second deployment must exit at once and name the lock holder
+2026-12-13T23:31:40Z | startup                  | deploy_id=20261213T233139Z-704 env=test image_tag=v1.1.0 dry_run=0 actor=release-bot
+2026-12-13T23:31:40Z | config                   | loading the target config ops/deploy/config/targets/test.json
+2026-12-13T23:31:40Z | lock                     | acquiring the deployment lock deploy:lock:test (ttl 1800s)
+2026-12-13T23:31:41Z | lock                     | DEPLOY LOCK HELD: the second deployment exits immediately
+{"acquired": false, "key": "deploy:lock:test", "holder": {"holder": "alice.ops", "pid": 29352, "host": "WIN-CSK7PM8R800", "started_at": "2026-12-13T23:31:38Z", "deploy_id": "deploy-alice-001", "image_tag": "v1.1.0", "ttl_seconds": 1800}}
+lock holder: holder=alice.ops deploy_id=deploy-alice-001 started_at=2026-12-13T23:31:38Z image_tag=v1.1.0
+{"sent": true, "status": 200, "payload": {"env": "test", "image_tag": "v1.1.0", "result": "rejected_lock_held", "duration_seconds": 1}}
+
+EXIT_CODE=3

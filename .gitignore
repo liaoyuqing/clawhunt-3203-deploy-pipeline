@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+ops/deploy/state/run/
+ops/deploy/state/backups/
+ops/deploy/state/*.json
+ops/deploy/logs/
+*.log.tmp

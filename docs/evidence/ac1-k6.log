@@ -1,0 +1,48 @@
+# AC1: k6 output while the rolling deployment ran
+# source: ac1-k6.log (captured during one local rehearsal)
+# command: k6 run --quiet --summary-export ac1-k6-summary.json ops/deploy/rehearsal/k6-load.js
+# env: BASE_URL=<load balancer>, VUS=6, DURATION=300s (stopped when the deployment ends)
+# purpose: continuous read-only load with an http_5xx counter and a rate==0 threshold
+
+
+  █ THRESHOLDS 
+
+    http_5xx
+    ✓ 'count==0' count=0
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1985    20.902419/s
+    checks_succeeded...: 100.00% 1985 out of 1985
+    checks_failed......: 0.00%   0 out of 1985
+
+    ✓ 2xx
+
+    CUSTOM
+    http_5xx.......................: 0      0/s
+
+    HTTP
+    http_req_duration..............: avg=286.32ms p(95)=417.39ms p(99)=498.69ms max=1.44s
+      { expected_response:true }...: avg=286.32ms p(95)=417.39ms p(99)=498.69ms max=1.44s
+    http_req_failed................: 0.00%  0 out of 1985
+    http_reqs......................: 1985   20.902419/s
+
+    EXECUTION
+    iteration_duration.............: avg=286.5ms  p(95)=417.43ms p(99)=498.87ms max=1.44s
+    iterations.....................: 1985   20.902419/s
+    vus............................: 6      min=6         max=6
+    vus_max........................: 6      min=6         max=6
+
+    NETWORK
+    data_received..................: 1.3 MB 13 kB/s
+    data_sent......................: 169 kB 1.8 kB/s
+
+
+
+time="2026-12-14T07:31:37+08:00" level=error msg="test run was aborted because k6 received a 'interrupt' signal"
+
+EXIT_CODE=105

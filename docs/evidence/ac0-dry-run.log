@@ -1,0 +1,13 @@
+# dry run: preflight only, no side effect
+# source: ac0-dry-run.log (captured during one local rehearsal)
+# command: ops/deploy/deploy.sh --env test --image-tag v1.1.0 --dry-run
+# purpose: show the plan without taking a lock, a backup or a node
+2026-12-13T23:30:01Z | startup                  | deploy_id=20261213T233001Z-665 env=test image_tag=v1.1.0 dry_run=1 actor=release-bot
+2026-12-13T23:30:01Z | config                   | loading the target config ops/deploy/config/targets/test.json
+2026-12-13T23:30:02Z | dry-run                  | DRY RUN: no lock, no backup, no migration and no node is touched
+2026-12-13T23:30:02Z | dry-run                  | DRY RUN plan: env=test image_tag=v1.1.0 nodes=test_node_a test_node_b
+2026-12-13T23:30:02Z | dry-run                  | DRY RUN steps: precheck-image, precheck-health, state, backup, migration-guard, migrate, rolling-release, smoke, notify
+2026-12-13T23:30:02Z | dry-run                  | DRY RUN migration runner=test_node_a health paths=/healthz,/readyz consecutive=3
+2026-12-13T23:30:02Z | dry-run                  | DRY RUN smoke config=ops/deploy/config/smoke.json
+
+EXIT_CODE=0

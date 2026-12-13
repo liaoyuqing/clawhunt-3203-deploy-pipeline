@@ -1,0 +1,245 @@
+# aggregate result of one full rehearsal
+# source: rehearsal-summary.json (captured during one local rehearsal)
+{
+  "results": {
+    "lb_sim_ready": true,
+    "nodes_started": {
+      "node_a": true,
+      "node_b": true
+    },
+    "dry_run_exit": 0,
+    "ac1_k6_binary": "C:\\Program Files\\k6\\k6.EXE",
+    "ac1_deploy_exit": 0,
+    "ac1_k6": {
+      "http_reqs": 1985,
+      "http_req_failed_rate": 0,
+      "http_5xx": 0,
+      "http_req_duration_p95_ms": 417.3997,
+      "exit_code": 105
+    },
+    "ac1_load": {
+      "label": "ac1-rolling-deployment",
+      "url": "http://127.0.0.1:18080/api/v1/members",
+      "workers": 4,
+      "duration_seconds": 94.96,
+      "total_requests": 970,
+      "requests_per_second": 10.21,
+      "status_counts": {
+        "200": 970
+      },
+      "server_errors_5xx": 0,
+      "client_errors": 0,
+      "first_5xx": [],
+      "transport_errors": [],
+      "passed": true,
+      "upstream_rotation": {
+        "test-node-a": {
+          "samples": 186,
+          "samples_in_rotation": 113,
+          "samples_out_of_rotation": 73,
+          "out_of_rotation_windows": [
+            {
+              "from": 16.88,
+              "to": 53.63,
+              "seconds": 36.75
+            }
+          ]
+        },
+        "test-node-b": {
+          "samples": 186,
+          "samples_in_rotation": 113,
+          "samples_out_of_rotation": 73,
+          "out_of_rotation_windows": [
+            {
+              "from": 54.15,
+              "to": 90.98,
+              "seconds": 36.83
+            }
+          ]
+        }
+      }
+    },
+    "ac1_both_nodes_left_rotation": true,
+    "ac2_exit": 3,
+    "ac2_names_holder": true,
+    "ac2_reports_lock": true,
+    "ac3_exit": 7,
+    "ac3_rollback_triggered": true,
+    "ac3_rollback_ok": true,
+    "ac3_node_b_healthy_after_rollback": true,
+    "ac3_node_a_healthy_after_rollback": true,
+    "ac3_node_a_tag_after_rollback": "v1.1.0",
+    "ac3_state_result": "rolled_back",
+    "ac3_state_current_tag": "v1.1.0",
+    "ac4_exit": 11,
+    "ac4_waiting": true,
+    "ac4_took_no_lock": true,
+    "ac4_gate_approved_exit": 0,
+    "notify_count": 4,
+    "notify_results": [
+      "rejected_lock_held",
+      "rolled_back",
+      "success"
+    ],
+    "notify_keys": [
+      "duration_seconds",
+      "env",
+      "image_tag",
+      "result"
+    ]
+  },
+  "failures": [],
+  "evidence": [
+    {
+      "file": "env-runtime.log",
+      "bytes": 113,
+      "sha256_16": "faf6b311b273da98",
+      "exit_code": 0
+    },
+    {
+      "file": "env-packages.log",
+      "bytes": 222,
+      "sha256_16": "704cecdbd1bf4a59",
+      "exit_code": 0
+    },
+    {
+      "file": "env-dsn-masked.log",
+      "bytes": 187,
+      "sha256_16": "505f7b1a0e84b2d7",
+      "exit_code": 0
+    },
+    {
+      "file": "setup-schema.log",
+      "bytes": 212,
+      "sha256_16": "3c75de0bfc90fdcd",
+      "exit_code": 0
+    },
+    {
+      "file": "setup-migrate.log",
+      "bytes": 569,
+      "sha256_16": "51293066bc4fff91",
+      "exit_code": 0
+    },
+    {
+      "file": "setup-seed.log",
+      "bytes": 128,
+      "sha256_16": "6bee103b7d1a923c",
+      "exit_code": 0
+    },
+    {
+      "file": "setup-node-a.log",
+      "bytes": 371,
+      "sha256_16": "21fec0f99a5ce999",
+      "exit_code": 0
+    },
+    {
+      "file": "setup-node-b.log",
+      "bytes": 377,
+      "sha256_16": "d77d3fd9f6c5344c",
+      "exit_code": 0
+    },
+    {
+      "file": "setup-baseline-state.log",
+      "bytes": 751,
+      "sha256_16": "ec5d4a8c4f193b06",
+      "exit_code": 0
+    },
+    {
+      "file": "ac0-dry-run.log",
+      "bytes": 1035,
+      "sha256_16": "19bfa09699b5ada5",
+      "exit_code": 0
+    },
+    {
+      "file": "ac1-deploy.log",
+      "bytes": 8389,
+      "sha256_16": "c632185c64f3046e",
+      "exit_code": 0
+    },
+    {
+      "file": "ac1-loadtest.log",
+      "bytes": 1163,
+      "sha256_16": "3dc72985dfd35379",
+      "exit_code": 0
+    },
+    {
+      "file": "ac1-k6.log",
+      "bytes": 1462,
+      "sha256_16": "dab5a501cd632b4b",
+      "exit_code": 105
+    },
+    {
+      "file": "ac1-state.log",
+      "bytes": 598,
+      "sha256_16": "7a3401867e0c71f4",
+      "exit_code": 0
+    },
+    {
+      "file": "ac2-lock-acquire.log",
+      "bytes": 400,
+      "sha256_16": "5a22eb0907c7ce35",
+      "exit_code": 0
+    },
+    {
+      "file": "ac2-second-deploy.log",
+      "bytes": 1114,
+      "sha256_16": "2531d362343355ff",
+      "exit_code": 3
+    },
+    {
+      "file": "ac2-lock-release.log",
+      "bytes": 131,
+      "sha256_16": "ea228f0fddc3d521",
+      "exit_code": 0
+    },
+    {
+      "file": "ac3-health-failure.log",
+      "bytes": 10450,
+      "sha256_16": "75a523d0230333b8",
+      "exit_code": 7
+    },
+    {
+      "file": "ac3-state-after-rollback.log",
+      "bytes": 596,
+      "sha256_16": "c37a717b1bd4a0cd",
+      "exit_code": 0
+    },
+    {
+      "file": "ac4-prod-waiting.log",
+      "bytes": 1153,
+      "sha256_16": "5944f8aaea181231",
+      "exit_code": 11
+    },
+    {
+      "file": "ac4-no-lock.log",
+      "bytes": 178,
+      "sha256_16": "e3c335145e4d3b74",
+      "exit_code": 0
+    },
+    {
+      "file": "ac4-prod-approved.log",
+      "bytes": 529,
+      "sha256_16": "1d4f70041752bf94",
+      "exit_code": 0
+    },
+    {
+      "file": "notify-payloads.log",
+      "bytes": 629,
+      "sha256_16": "0d79700a75d1cf9c",
+      "exit_code": 0
+    },
+    {
+      "file": "cleanup-lock.log",
+      "bytes": 160,
+      "sha256_16": "44d51fa7f780bf5f",
+      "exit_code": 0
+    },
+    {
+      "file": "cleanup-schema.log",
+      "bytes": 206,
+      "sha256_16": "551a90d314020ebb",
+      "exit_code": 0
+    }
+  ],
+  "passed": true
+}
